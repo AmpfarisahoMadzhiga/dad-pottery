@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "analyze": "next experimental-analyze --serve",
-    "prebuild": "npm run stega-warn",
-    "build": "next build --turbopack && sanity manifest extract --path public/studio/static",
+    "prebuild": "echo 'skipping prebuild'",
+    "build": "next build",
     "predev": "npm run typegen && npm run stega-warn",
     "dev": "next --turbopack",
     "format": "oxfmt",
