@@ -1,160 +1,55 @@
-import {createDataAttribute, defineQuery} from 'next-sanity'
-import {draftMode} from 'next/headers'
+import { Suspense } from 'react'
 import Link from 'next/link'
-import {Suspense} from 'react'
+import Image from 'next/image'
+import { client } from '@/sanity/lib/client'
+import { urlFor } from '@/sanity/lib/image'
+import { allPotteryQuery } from '@/sanity/lib/queries'
 
-import {AppLink} from '@/components/AppLink'
-import {CustomPortableText} from '@/components/CustomPortableText'
-import {Header} from '@/components/Header'
-import ImageBox from '@/components/ImageBox'
-import {OptimisticSortOrder} from '@/components/OptimisticSortOrder'
-import {studioUrl} from '@/sanity/lib/api'
-import {getDynamicFetchOptions, sanityFetch, type DynamicFetchOptions} from '@/sanity/lib/live'
-import {imageFunctions} from '@/sanity/lib/queries'
-import {resolveHref} from '@/sanity/lib/utils'
+// 1. This component fetches the data
+async function PotteryGrid() {
+    const pottery = await client.fetch(allPotteryQuery)
 
-export default async function IndexPage() {
-  const {isEnabled: isDraftMode} = await draftMode()
-  if (!isDraftMode) {
-    return <CachedHome perspective="published" stega={false} />
-  }
-  return (
-    <Suspense>
-      <DynamicHome />
-    </Suspense>
-  )
-}
-
-async function DynamicHome() {
-  const {perspective, stega} = await getDynamicFetchOptions()
-  return <CachedHome perspective={perspective} stega={stega} />
-}
-
-async function CachedHome({perspective, stega}: DynamicFetchOptions) {
-  'use cache'
-  const homePageQuery = defineQuery(`
-    ${imageFunctions}
-    *[_type == "home"][0]{
-      _id,
-      _type,
-      overview,
-      showcaseProjects[]{
-        _key,
-        ...@->{
-          _id,
-          _type,
-          "coverImage": image::field(coverImage),
-          overview,
-          "slug": slug.current,
-          tags,
-          title,
-        }
-      },
-      title,
+    if (pottery.length === 0) {
+        return <p className="text-center text-gray-500 py-12">No pieces uploaded yet. Go to the Studio to add some!</p>
     }
-  `)
-  const {data} = await sanityFetch({query: homePageQuery, perspective, stega})
 
-  if (!data) {
     return (
-      <div className="text-center">
-        You don&rsquo;t have a homepage yet,{' '}
-        <Link href={`${studioUrl}/structure/home`} className="underline">
-          create one now
-        </Link>
-        !
-      </div>
-    )
-  }
-
-  // Default to an empty object to allow previews on non-existent documents
-  const {overview = [], showcaseProjects = [], title = ''} = data ?? {}
-
-  const dataAttribute =
-    data?._id && data?._type
-      ? createDataAttribute({
-          baseUrl: studioUrl,
-          id: data._id,
-          type: data._type,
-        })
-      : null
-
-  return (
-    <div className="space-y-20">
-      {/* Header */}
-      {title && (
-        <Header
-          id={data?._id || null}
-          type={data?._type || null}
-          path={['overview']}
-          centered
-          title={title}
-          description={overview}
-        />
-      )}
-      {/* Showcase projects */}
-      <div className="mx-auto max-w-[100rem] rounded-md border">
-        <OptimisticSortOrder id={data?._id} path={'showcaseProjects'}>
-          {showcaseProjects &&
-            showcaseProjects.length > 0 &&
-            showcaseProjects.map((project) => {
-              const href = resolveHref(project?._type, project?.slug)
-              if (!href) {
-                return null
-              }
-              return (
-                <AppLink
-                  className="flex flex-col gap-x-5 p-2 transition odd:border-t odd:border-b hover:bg-gray-50/50 xl:flex-row xl:odd:flex-row-reverse"
-                  key={project._key}
-                  href={href}
-                  // `/projects/[slug]` reads URL data, which the shared App Shell can't
-                  // carry. Runtime prefetching resolves the cached project per link so
-                  // navigation stays instant. See:
-                  // https://nextjs.org/docs/app/guides/runtime-prefetching
-                  prefetch={true}
-                  data-sanity={dataAttribute?.(['showcaseProjects', {_key: project._key}])}
-                >
-                  <div className="w-full xl:w-9/12">
-                    <ImageBox
-                      image={project.coverImage}
-                      alt={`Cover image from ${project.title}`}
-                      classesWrapper="relative aspect-video"
-                    />
-                  </div>
-                  <div className="flex xl:w-1/4">
-                    <div className="relative mt-2 flex w-full flex-col justify-between p-3 xl:mt-0">
-                      <div>
-                        {/* Title */}
-                        <div className="mb-2 text-xl font-extrabold tracking-tight md:text-2xl">
-                          {project.title}
-                        </div>
-                        {/* Overview  */}
-                        {Array.isArray(project.overview) && (
-                          <div className="font-serif text-gray-500">
-                            <CustomPortableText
-                              id={project._id}
-                              type={project._type}
-                              path={['overview']}
-                              value={project.overview}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {pottery.map((piece: any) => (
+                <Link href={`/piece/${piece.slug}`} key={piece._id} className="group block">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-gray-100">
+                        {piece.mainImage && (
+                            <Image
+                                src={urlFor(piece.mainImage).url()}
+                                alt={piece.title}
+                                fill
+                                className="object-cover transition-transform duration-500 group-hover:scale-105"
                             />
-                          </div>
                         )}
-                      </div>
-                      {/* Tags */}
-                      <div className="mt-4 flex flex-row gap-x-2">
-                        {project.tags?.map((tag, key) => (
-                          <div className="text-sm font-medium lowercase md:text-lg" key={key}>
-                            #{tag}
-                          </div>
-                        ))}
-                      </div>
                     </div>
-                  </div>
-                </AppLink>
-              )
-            })}
-        </OptimisticSortOrder>
-      </div>
-    </div>
-  )
+                    <div className="mt-4">
+                        <h2 className="text-xl font-semibold">{piece.title}</h2>
+                        <p className="text-gray-500">{piece.glaze || piece.clayBody}</p>
+                    </div>
+                </Link>
+            ))}
+        </div>
+    )
+}
+
+// 2. This is the main page that renders instantly
+export default function HomePage() {
+    return (
+        <main className="container mx-auto px-4 py-16">
+            <header className="mb-16 text-center">
+                <h1 className="text-5xl font-bold tracking-tight mb-4">The Pottery</h1>
+                <p className="text-lg text-gray-600">Handcrafted ceramics by my dad.</p>
+            </header>
+
+            {/* 3. Suspense wraps the data-fetching component */}
+            <Suspense fallback={<p className="text-center text-gray-500">Loading pottery...</p>}>
+                <PotteryGrid />
+            </Suspense>
+        </main>
+    )
 }

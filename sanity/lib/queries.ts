@@ -59,3 +59,29 @@ export type SlugsByTypeQueryParams = {
       : never
     : never
 }
+
+export const allPotteryQuery = defineQuery(`
+  *[_type == "potteryPiece"] | order(_createdAt desc) {
+    _id,
+    title,
+    "slug": slug.current,
+    mainImage,
+    status,
+    clayBody,
+    glaze
+  }
+`)
+
+export const potteryPieceQuery = defineQuery(`
+  *[_type == "potteryPiece" && slug.current == $slug][0] {
+    _id,
+    title,
+    mainImage,
+    gallery,
+    status,
+    clayBody,
+    glaze,
+    dimensions,
+    description
+  }
+`)
