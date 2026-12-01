@@ -1,7 +1,7 @@
 import '../globals.css'
 
 export const metadata = {
-    title: "Dad's Pottery",
+    title: "NWANDO POTTERY",
     description: 'Handcrafted ceramics.',
 }
 
@@ -25,7 +25,7 @@ export default function WebsiteLayout({
             </main>
 
             <footer className="border-t border-gray-200 py-12 text-center text-gray-500 text-sm">
-                <p>© 2026 Dad's Pottery. All rights reserved.</p>
+                <p>© 2026 NWANDO POTTERY. All rights reserved.</p>
             </footer>
         </div>
     )

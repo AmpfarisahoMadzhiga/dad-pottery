@@ -42,8 +42,8 @@ export default function HomePage() {
     return (
         <main className="container mx-auto px-4 py-16">
             <header className="mb-16 text-center">
-                <h1 className="text-5xl font-bold tracking-tight mb-4">The Pottery</h1>
-                <p className="text-lg text-gray-600">Handcrafted ceramics by my dad.</p>
+                <h1 className="text-5xl font-bold tracking-tight mb-4">Nwando Pottery</h1>
+                <p className="text-lg text-gray-600">Handcrafted ceramics by a superdad.</p>
             </header>
 
             {/* 3. Suspense wraps the data-fetching component */}
