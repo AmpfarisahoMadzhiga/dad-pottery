@@ -1,4 +1,5 @@
 import '../globals.css'
+import { Analytics } from '@vercel/analytics/next'
 
 export const metadata = {
     title: "NWANDO POTTERY",
@@ -27,6 +28,9 @@ export default function WebsiteLayout({
             <footer className="border-t border-gray-200 py-12 text-center text-gray-500 text-sm">
                 <p>© 2026 NWANDO POTTERY. All rights reserved.</p>
             </footer>
+
+            <Analytics />
+
         </div>
     )
 }
