@@ -51,7 +51,7 @@ async function PieceDetails({ params }: { params: Promise<{ slug: string }> }) {
                 </dl>
 
                 <a
-                    href={`mailto:hello@example.com?subject=Inquiry about ${piece.title}`}
+                    href={`mailto:madzhigaf@gmail.com?subject=Inquiry about ${piece.title}`}
                     className="inline-block bg-black text-white text-center px-8 py-4 rounded-lg font-semibold hover:bg-gray-800 transition w-full md:w-auto"
                 >
                     Inquire About This Piece
