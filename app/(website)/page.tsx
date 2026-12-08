@@ -28,6 +28,12 @@ async function PotteryGrid() {
                         )}
                     </div>
                     <div className="mt-4">
+                        {/* ADDED COLLECTION TAG HERE */}
+                        {piece.collection && (
+                            <p className="text-xs text-gray-400 uppercase tracking-widest mb-1 font-semibold">
+                                {piece.collection}
+                            </p>
+                        )}
                         <h2 className="text-xl font-semibold">{piece.title}</h2>
                         <p className="text-gray-500">{piece.glaze || piece.clayBody}</p>
                     </div>

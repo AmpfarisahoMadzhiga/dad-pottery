@@ -68,7 +68,8 @@ export const allPotteryQuery = defineQuery(`
     mainImage,
     status,
     clayBody,
-    glaze
+    glaze,
+    collection
   }
 `)
 

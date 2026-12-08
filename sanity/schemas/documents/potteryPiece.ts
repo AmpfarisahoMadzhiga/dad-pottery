@@ -53,6 +53,12 @@ const potteryPiece = defineType({
             description: 'e.g., 20cm height x 15cm width',
         }),
         defineField({
+            name: 'collection',
+            title: 'Collection Name',
+            type: 'string',
+            description: 'e.g., The Coil Series, Earth & Fire, Kitchenware',
+        }),
+        defineField({
             name: 'status',
             title: 'Status',
             type: 'string',
